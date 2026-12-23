@@ -16,3 +16,15 @@ input[type='number']::-webkit-outer-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
+
+.title {
+  font-size:2rem;
+}
+.sub-title {
+  font-size:1.2rem;
+}
+.break-above {
+  border-style: solid;
+  border-color: rgb(249 250 251 / var(--tw-bg-opacity, 1));
+  border-width: 5px 0 0 0;
+}

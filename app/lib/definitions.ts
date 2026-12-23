@@ -95,3 +95,17 @@ export type InvoiceForm = {
   amount: number;
   status: 'pending' | 'paid';
 };
+
+export type ClassificationTrackingTableType = {
+  id: string;
+  cadet_id: string;
+  firstname: string;
+  lastname: string;
+  p1: boolean;
+  p2: boolean;
+  p3: boolean;
+  p4: boolean;
+  p5: boolean;
+  p6: boolean;
+  p7: boolean;
+}

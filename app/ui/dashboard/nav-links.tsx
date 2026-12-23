@@ -22,7 +22,7 @@ const links = [
   },
   { name: 'Customers', href: '/dashboard/customers', icon: UserGroupIcon },
   { name: 'Cadets', href: '/dashboard/cadets', icon: UserGroupIcon },
-  { name: 'Classifications', href: '/dashboard/classifications', icon: AcademicCapIcon },
+  { name: 'Classifications', href: '/dashboard/classifications/first-class/flying-ops', icon: AcademicCapIcon },
   { name: 'New Intake', href: '/dashboard/new-intake', icon: FaceSmileIcon }  
 ];
 

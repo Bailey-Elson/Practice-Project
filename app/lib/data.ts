@@ -6,7 +6,8 @@ import {
   InvoicesTable,
   LatestInvoiceRaw,
   Revenue,
-  CadetsTable
+  CadetsTable,
+  ClassificationTrackingTableType
 } from './definitions';
 import { formatCurrency } from './utils';
 
@@ -106,12 +107,10 @@ export async function fetchClassificationCardData() {
     );
 
     return {
-      totalJunior: counts[1] ?? 0,
-      totalSecondClass: counts[2] ?? 0,
-      totalFirstClass: counts[3] ?? 0,
-      totalLeading: counts[4] ?? 0,
-      totalSenior: counts[5] ?? 0,
-      totalMaster: counts[6] ?? 0,
+      totalFirstClass: counts[2] ?? 0,
+      totalLeading: counts[3] ?? 0,
+      totalSenior: counts[4] ?? 0,
+      totalMaster: counts[5] ?? 0,
     };
   } catch (error) {
     console.error('Database Error:', error);
@@ -297,5 +296,41 @@ export async function fetchFilteredCustomers(query: string) {
   } catch (err) {
     console.error('Database Error:', err);
     throw new Error('Failed to fetch customer table.');
+  }
+}
+
+export async function fetchClassificationsTracking(
+  level: string,
+  lesson: string
+) {
+  try {
+    const tableName = `${level}-${lesson}`;
+
+    const allowedTables = [
+      'first-class-flying-ops',
+      'first-class-ground-ops',
+    ];
+
+    if (!allowedTables.includes(tableName)) {
+      throw new Error('Invalid table name');
+    }
+
+    const classificationsData =
+      await sql<ClassificationTrackingTableType[]>`
+        SELECT *
+        FROM ${sql(tableName)}
+        LEFT JOIN cadets
+          ON ${sql(tableName)}.cadet_id = cadets.id
+        WHERE cadets.classification_id = ${2}
+        ORDER BY cadets.lastname ASC
+      `;
+
+    return classificationsData;
+
+  } catch (err) {
+    console.error('Database Error:', err);
+    throw new Error(
+      'Failed to fetch classifications table. ' + level + ' ' + lesson
+    );
   }
 }
