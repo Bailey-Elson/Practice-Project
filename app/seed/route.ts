@@ -101,13 +101,21 @@ async function seedRevenue() {
   return insertedRevenue;
 }
 
+async function redoTables() {
+  await sql`
+  ALTER TABLE classifications
+  ALTER COLUMN id SET DEFAULT uuid_generate_v1();
+`;
+}
+
 export async function GET() {
   try {
     const result = await sql.begin((sql) => [
-      seedUsers(),
-      seedCustomers(),
-      seedInvoices(),
-      seedRevenue(),
+      // seedUsers(),
+      // seedCustomers(),
+      // seedInvoices(),
+      // seedRevenue(),
+      redoTables()
     ]);
 
     return Response.json({ message: 'Database seeded successfully' });

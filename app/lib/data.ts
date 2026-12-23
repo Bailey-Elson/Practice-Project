@@ -6,6 +6,7 @@ import {
   InvoicesTable,
   LatestInvoiceRaw,
   Revenue,
+  CadetsTable
 } from './definitions';
 import { formatCurrency } from './utils';
 
@@ -85,6 +86,40 @@ export async function fetchCardData() {
   }
 }
 
+export async function fetchClassificationCardData() {
+  try {
+    const data = await sql`
+      SELECT
+        classification_id,
+        COUNT(*) AS total
+      FROM cadets
+      WHERE classification_id BETWEEN 1 AND 6
+      GROUP BY classification_id
+      ORDER BY classification_id
+    `;
+
+    const counts = Object.fromEntries(
+      data.map((row) => [
+        Number(row.classification_id),
+        Number(row.total),
+      ])
+    );
+
+    return {
+      totalJunior: counts[1] ?? 0,
+      totalSecondClass: counts[2] ?? 0,
+      totalFirstClass: counts[3] ?? 0,
+      totalLeading: counts[4] ?? 0,
+      totalSenior: counts[5] ?? 0,
+      totalMaster: counts[6] ?? 0,
+    };
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to fetch classification card data.');
+  }
+}
+
+
 const ITEMS_PER_PAGE = 6;
 export async function fetchFilteredInvoices(
   query: string,
@@ -121,6 +156,37 @@ export async function fetchFilteredInvoices(
   }
 }
 
+export async function fetchFilteredCadets(
+  query: string,
+  currentPage: number,
+) {
+  const offset = (currentPage - 1) * ITEMS_PER_PAGE;
+
+  try {
+    const cadets = await sql<CadetsTable[]>`
+      SELECT
+        cadets.id,
+        cadets.cin,
+        cadets.firstname,
+        cadets.lastname,
+        cadets.rank,
+        classifications.classification
+      FROM cadets
+      JOIN classifications ON cadets.classification_id = classifications.id
+      WHERE
+        cadets.firstname ILIKE ${`%${query}%`} OR
+        cadets.lastname ILIKE ${`%${query}%`}
+      ORDER BY cadets.lastname DESC
+      LIMIT ${ITEMS_PER_PAGE} OFFSET ${offset}
+    `;
+
+    return cadets;
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to fetch cadets.');
+  }
+}
+
 export async function fetchInvoicesPages(query: string) {
   try {
     const data = await sql`SELECT COUNT(*)
@@ -139,6 +205,23 @@ export async function fetchInvoicesPages(query: string) {
   } catch (error) {
     console.error('Database Error:', error);
     throw new Error('Failed to fetch total number of invoices.');
+  }
+}
+
+export async function fetchCadetsPages(query: string) {
+  try {
+    const data = await sql`SELECT COUNT(*)
+    FROM cadets
+    WHERE
+      cadets.firstname ILIKE ${`%${query}%`} OR
+      cadets.lastname ILIKE ${`%${query}%`}
+  `;
+
+    const totalPages = Math.ceil(Number(data[0].count) / ITEMS_PER_PAGE);
+    return totalPages;
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to fetch total number of cadets.');
   }
 }
 

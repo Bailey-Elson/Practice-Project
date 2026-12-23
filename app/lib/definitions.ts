@@ -55,6 +55,15 @@ export type InvoicesTable = {
   status: 'pending' | 'paid';
 };
 
+export type CadetsTable = {
+  id: number;
+  cin: string;
+  firstname: string;
+  lastname: string;
+  rank: string;
+  classification: string;
+};
+
 export type CustomersTableType = {
   id: string;
   name: string;
