@@ -6,6 +6,9 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { signIn } from '@/auth';
 import { AuthError } from 'next-auth';
+import { updateClassificationTracking } from './data';
+
+
  
 const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
 
@@ -133,3 +136,19 @@ export async function createInvoice(prevState: State, formData: FormData) {
       throw error;
     }
   }
+
+export async function updateClassificationAction(
+  level: string,
+  lesson: string,
+  cadet_id: number,
+  column: string,
+  value: boolean,
+) {
+  return await updateClassificationTracking(
+    level,
+    lesson,
+    cadet_id,
+    column,
+    value,
+  );
+}

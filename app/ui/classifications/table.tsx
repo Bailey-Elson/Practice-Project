@@ -1,4 +1,5 @@
 import { fetchClassificationsTracking } from '@/app/lib/data';
+import BooleanCell from './boolean-cell';
 
 export default async function ClassificationsTable({
   level,
@@ -8,6 +9,17 @@ export default async function ClassificationsTable({
   lesson: string;
 }) {
   const cadets = await fetchClassificationsTracking(level, lesson);
+
+  // Dynamically find all p columns (p1, p2, p3, etc.)
+  type PColumn = `p${number}`;
+
+  const pColumns: PColumn[] = cadets?.length
+    ? (Object.keys(cadets[0]).filter((key) =>
+        /^p\d+$/.test(key)
+      ) as PColumn[]).sort(
+        (a, b) => Number(a.slice(1)) - Number(b.slice(1))
+      )
+    : [];
 
   return (
     <div className="mt-6 flow-root">
@@ -19,61 +31,38 @@ export default async function ClassificationsTable({
                 <th scope="col" className="px-4 py-5 font-medium sm:pl-6">
                   Cadet
                 </th>
-                <th scope="col" className="px-3 py-5 font-medium">
-                  p1
-                </th>
-                <th scope="col" className="px-3 py-5 font-medium">
-                  p2
-                </th>
-                <th scope="col" className="px-3 py-5 font-medium">
-                  p3
-                </th>
-                <th scope="col" className="px-3 py-5 font-medium">
-                  p4
-                </th>
-                <th scope="col" className="px-3 py-5 font-medium">
-                  p5
-                </th>
-                <th scope="col" className="px-3 py-5 font-medium">
-                  p6
-                </th>
-                <th scope="col" className="px-3 py-5 font-medium">
-                  p7
-                </th>
+
+                {pColumns.map((column) => (
+                  <th
+                    key={column}
+                    scope="col"
+                    className="px-3 py-5 font-medium"
+                  >
+                    {column}
+                  </th>
+                ))}
               </tr>
             </thead>
+
             <tbody className="bg-white">
               {cadets?.map((cadet) => (
                 <tr
-                  key={cadet.id}
-                  className="w-full border-b py-3 text-sm last-of-type:border-none [&:first-child>td:first-child]:rounded-tl-lg [&:first-child>td:last-child]:rounded-tr-lg [&:last-child>td:first-child]:rounded-bl-lg [&:last-child>td:last-child]:rounded-br-lg"
+                  key={cadet.cadet_id}
+                  className="w-full border-b py-3 text-sm last-of-type:border-none"
                 >
                   <td className="whitespace-nowrap py-3 pl-6 pr-3">
                     <div className="flex items-center gap-3">
-                      <p>{cadet.firstname} {cadet.lastname}</p>
+                      <p>
+                        {cadet.firstname} {cadet.lastname}
+                      </p>
                     </div>
                   </td>
-                  <td className="whitespace-nowrap px-3 py-3">
-                    {cadet.p1}
-                  </td>
-                  <td className="whitespace-nowrap px-3 py-3">
-                    {cadet.p2}
-                  </td>
-                  <td className="whitespace-nowrap px-3 py-3">
-                    {cadet.p3}
-                  </td>
-                  <td className="whitespace-nowrap px-3 py-3">
-                    {cadet.p4}
-                  </td>
-                  <td className="whitespace-nowrap px-3 py-3">
-                    {cadet.p5}
-                  </td>
-                  <td className="whitespace-nowrap px-3 py-3">
-                    {cadet.p6}
-                  </td>
-                  <td className="whitespace-nowrap px-3 py-3">
-                    {cadet.p7}
-                  </td>
+
+                  {pColumns.map((column) => (
+                    <td key={column} className="whitespace-nowrap px-3 py-3">
+                      <BooleanCell level={level} lesson={lesson} cadet_id={cadet.cadet_id} value={cadet[column]} column={column} />
+                    </td>
+                  ))}
                 </tr>
               ))}
             </tbody>

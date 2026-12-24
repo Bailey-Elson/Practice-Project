@@ -19,7 +19,6 @@ export default async function Page(props: { params: Promise<{ level: string, les
   return (
     <div>
       <div className='justify-center'>
-        <p className='capitalize text-center title break-above'>{title}</p>
         <p className='capitalize text-center sub-title'>{subtitle}</p>
       </div>
       <div>

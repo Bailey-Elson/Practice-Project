@@ -97,15 +97,9 @@ export type InvoiceForm = {
 };
 
 export type ClassificationTrackingTableType = {
-  id: string;
-  cadet_id: string;
+  id: number;
+  cadet_id: number;
   firstname: string;
   lastname: string;
-  p1: boolean;
-  p2: boolean;
-  p3: boolean;
-  p4: boolean;
-  p5: boolean;
-  p6: boolean;
-  p7: boolean;
+  [key: `p${number}`]: boolean | null;
 }

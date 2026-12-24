@@ -2,37 +2,25 @@ import { lusitana } from '@/app/ui/fonts';
 import { fetchClassificationCardData } from '@/app/lib/data';
 import Link from 'next/link';
 
-export default async function CardWrapper() {
-  const {
-    totalJunior,
-    totalSecondClass,
-    totalFirstClass,
-    totalLeading,
-    totalSenior,
-    totalMaster
-  } = await fetchClassificationCardData();
+export default async function FirstClassCardWrapper() {
 
   return (
     <>
       {/* NOTE: Uncomment this code in Chapter 9 */}
 
-      <Card title="Junior" value={totalJunior} url='/dashboard/new-intake'/>
-      <Card title="Second Class" value={totalSecondClass} url='/dashboard/classifications/secondclass'/>
-      <Card title="First Class" value={totalFirstClass} url='/dashboard/classifications/firstclass'/>
-      <Card title="Leading" value={totalLeading} url='/dashboard/classifications/leading'/>
-      <Card title="Senior" value={totalSenior} url='/dashboard/classifications/senior'/>
-      <Card title="Master" value={totalMaster} url='/dashboard/classifications/master'/>
+      <Card title="Flying Ops" url='/dashboard/classifications/first-class/flying-ops'/>
+      <Card title="IET" url='/dashboard/classifications/first-class/iet'/>
+      <Card title="Radio" url='/dashboard/classifications/first-class/radio'/>
+      <Card title="Map Reading" url='/dashboard/classifications/first-class/map-reading'/>
     </>
   );
 }
 
 export function Card({
   title,
-  value,
   url
 }: {
   title: string;
-  value: number | string;
   url: string;
 }) {
 
@@ -42,12 +30,6 @@ export function Card({
         <div className="flex justify-center">
           <h3 className="ml-2 text-sm font-medium">{title}</h3>
         </div>
-        <p
-          className={`${lusitana.className}
-            truncate rounded-xl bg-white text-center text-2xl`}
-        >
-          {value}
-        </p>
       </div>
     </Link>
   );

@@ -299,17 +299,77 @@ export async function fetchFilteredCustomers(query: string) {
   }
 }
 
+function getLevelNumber(level: string) {
+  switch (level) {
+    case "first-class":
+      return sql`= 2`;
+    case "leading":
+      return sql`= 3`;
+    case "senior":
+      return sql`>= 4`;
+    default:
+      throw new Error("Invalid classification level");
+  }
+}
+
+export async function updateClassificationTracking(
+  level: string,
+  lesson: string,
+  cadet_id: number,
+  column: string,
+  value: boolean,
+) {
+  const tableName = `${level}-${lesson}`;
+
+  const allowedTables = [
+    'first-class-flying-ops',
+    'first-class-iet',
+    'first-class-radio',
+    'first-class-map-reading',
+  ];
+
+  const allowedColumns = Array.from(
+    { length: 11 },
+    (_, i) => `p${i + 1}`,
+  );
+
+  if (!allowedTables.includes(tableName)) {
+    throw new Error('Invalid table name');
+  }
+
+  if (!allowedColumns.includes(column)) {
+    throw new Error('Invalid column name');
+  }
+
+  const result = await sql`
+    UPDATE ${sql(tableName)}
+    SET ${sql(column)} = ${value}
+    WHERE cadet_id = ${cadet_id}
+    RETURNING ${sql(column)}
+  `;
+
+  if (result.length === 0) {
+    throw new Error('No cadet record was updated');
+  }
+  
+  return result[0][column] as boolean;
+}
+
 export async function fetchClassificationsTracking(
   level: string,
-  lesson: string
+  lesson: string,
 ) {
   try {
     const tableName = `${level}-${lesson}`;
 
     const allowedTables = [
       'first-class-flying-ops',
-      'first-class-ground-ops',
+      'first-class-iet',
+      'first-class-radio',
+      'first-class-map-reading',
     ];
+
+    const filter = getLevelNumber(level);
 
     if (!allowedTables.includes(tableName)) {
       throw new Error('Invalid table name');
@@ -317,11 +377,11 @@ export async function fetchClassificationsTracking(
 
     const classificationsData =
       await sql<ClassificationTrackingTableType[]>`
-        SELECT *
+        SELECT ${sql(tableName)}.*, cadets.firstname, cadets.lastname
         FROM ${sql(tableName)}
         LEFT JOIN cadets
           ON ${sql(tableName)}.cadet_id = cadets.id
-        WHERE cadets.classification_id = ${2}
+        WHERE cadets.classification_id${filter}
         ORDER BY cadets.lastname ASC
       `;
 

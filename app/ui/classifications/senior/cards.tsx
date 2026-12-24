@@ -2,10 +2,8 @@ import { lusitana } from '@/app/ui/fonts';
 import { fetchClassificationCardData } from '@/app/lib/data';
 import Link from 'next/link';
 
-export default async function CardWrapper() {
+export default async function SeniorCardWrapper() {
   const {
-    totalJunior,
-    totalSecondClass,
     totalFirstClass,
     totalLeading,
     totalSenior,
@@ -16,8 +14,6 @@ export default async function CardWrapper() {
     <>
       {/* NOTE: Uncomment this code in Chapter 9 */}
 
-      <Card title="Junior" value={totalJunior} url='/dashboard/new-intake'/>
-      <Card title="Second Class" value={totalSecondClass} url='/dashboard/classifications/secondclass'/>
       <Card title="First Class" value={totalFirstClass} url='/dashboard/classifications/firstclass'/>
       <Card title="Leading" value={totalLeading} url='/dashboard/classifications/leading'/>
       <Card title="Senior" value={totalSenior} url='/dashboard/classifications/senior'/>
