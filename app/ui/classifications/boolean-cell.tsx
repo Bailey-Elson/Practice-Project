@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { updateClassificationAction } from './../../lib/actions';
+import { updateClassificationAction } from '../../lib/actions';
 
 export default function BooleanCell({
   level,

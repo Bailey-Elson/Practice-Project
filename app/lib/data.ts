@@ -13,6 +13,28 @@ import { formatCurrency } from './utils';
 
 const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
 
+const allowedTables = [
+  'first-class-flying-ops',
+  'first-class-iet',
+  'first-class-radio',
+  'first-class-map-reading',
+  'leading-airmanship',
+  'leading-basic-nav',
+  'leading-principles-of-flight',
+  'senior-airframes',
+  'senior-air-nav',
+  'senior-air-power',
+  'senior-aircraft-handling',
+  'senior-jet-engines',
+  'senior-military-air-systems',
+  'senior-pilot-nav',
+  'senior-piston-engines',
+  'senior-radio-and-radar',
+  'senior-rocketry',
+  'senior-satellite-and-data',
+  'new-intake'
+];
+
 export async function fetchRevenue() {
   try {
     // Artificially delay a response for demo purposes.
@@ -321,25 +343,30 @@ export async function updateClassificationTracking(
 ) {
   const tableName = `${level}-${lesson}`;
 
-  const allowedTables = [
-    'first-class-flying-ops',
-    'first-class-iet',
-    'first-class-radio',
-    'first-class-map-reading',
-  ];
-
-  const allowedColumns = Array.from(
-    { length: 11 },
-    (_, i) => `p${i + 1}`,
-  );
-
   if (!allowedTables.includes(tableName)) {
     throw new Error('Invalid table name');
   }
 
-  if (!allowedColumns.includes(column)) {
-    throw new Error('Invalid column name');
+  const result = await sql`
+    UPDATE ${sql(tableName)}
+    SET ${sql(column)} = ${value}
+    WHERE cadet_id = ${cadet_id}
+    RETURNING ${sql(column)}
+  `;
+
+  if (result.length === 0) {
+    throw new Error('No cadet record was updated');
   }
+  
+  return result[0][column] as boolean;
+}
+
+export async function updateNewIntakeTracking(
+  cadet_id: number,
+  column: string,
+  value: boolean,
+) {
+  const tableName = 'new-intake';
 
   const result = await sql`
     UPDATE ${sql(tableName)}
@@ -361,13 +388,6 @@ export async function fetchClassificationsTracking(
 ) {
   try {
     const tableName = `${level}-${lesson}`;
-
-    const allowedTables = [
-      'first-class-flying-ops',
-      'first-class-iet',
-      'first-class-radio',
-      'first-class-map-reading',
-    ];
 
     const filter = getLevelNumber(level);
 
@@ -391,6 +411,30 @@ export async function fetchClassificationsTracking(
     console.error('Database Error:', err);
     throw new Error(
       'Failed to fetch classifications table. ' + level + ' ' + lesson
+    );
+  }
+}
+
+export async function fetchNewIntakeTracking() {
+  try {
+    const tableName="new-intake";
+
+    const classificationsData =
+      await sql<ClassificationTrackingTableType[]>`
+        SELECT ${sql(tableName)}.*, cadets.firstname, cadets.lastname
+        FROM ${sql(tableName)}
+        LEFT JOIN cadets
+          ON ${sql(tableName)}.cadet_id = cadets.id
+        WHERE cadets.classification_id = 1
+        ORDER BY cadets.lastname ASC
+      `;
+
+    return classificationsData;
+
+  } catch (err) {
+    console.error('Database Error:', err);
+    throw new Error(
+      'Failed to fetch new intake table. '
     );
   }
 }

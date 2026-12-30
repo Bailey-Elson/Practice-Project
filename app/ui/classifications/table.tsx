@@ -14,12 +14,13 @@ export default async function ClassificationsTable({
   type PColumn = `p${number}`;
 
   const pColumns: PColumn[] = cadets?.length
-    ? (Object.keys(cadets[0]).filter((key) =>
-        /^p\d+$/.test(key)
-      ) as PColumn[]).sort(
-        (a, b) => Number(a.slice(1)) - Number(b.slice(1))
-      )
-    : [];
+  ? (Object.keys(cadets[0]).filter((key) =>
+      /^(p\d+|ch\d+|sec\d+|lo\d+|les\d+)$/.test(key)
+    ) as PColumn[]).sort((a, b) => {
+      const getNumber = (key: string) => Number(key.match(/\d+$/)?.[0]);
+      return a.localeCompare(b, undefined, { numeric: true });
+    })
+  : [];
 
   return (
     <div className="mt-6 flow-root">
@@ -36,7 +37,7 @@ export default async function ClassificationsTable({
                   <th
                     key={column}
                     scope="col"
-                    className="px-3 py-5 font-medium"
+                    className="px-3 py-5 font-medium uppercase"
                   >
                     {column}
                   </th>

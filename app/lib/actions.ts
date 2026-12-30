@@ -6,7 +6,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { signIn } from '@/auth';
 import { AuthError } from 'next-auth';
-import { updateClassificationTracking } from './data';
+import { updateClassificationTracking, updateNewIntakeTracking } from './data';
 
 
  
@@ -147,6 +147,18 @@ export async function updateClassificationAction(
   return await updateClassificationTracking(
     level,
     lesson,
+    cadet_id,
+    column,
+    value,
+  );
+}
+
+export async function updateNewIntakeAction(
+  cadet_id: number,
+  column: string,
+  value: boolean,
+) {
+  return await updateNewIntakeTracking(
     cadet_id,
     column,
     value,

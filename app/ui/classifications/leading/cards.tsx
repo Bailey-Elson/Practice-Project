@@ -1,49 +1,41 @@
-import { lusitana } from '@/app/ui/fonts';
-import { fetchClassificationCardData } from '@/app/lib/data';
-import Link from 'next/link';
+'use client';
 
-export default async function LeadingCardWrapper() {
-  const {
-    totalFirstClass,
-    totalLeading,
-    totalSenior,
-    totalMaster
-  } = await fetchClassificationCardData();
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+
+export default function LeadingCardWrapper() {
 
   return (
     <>
-      {/* NOTE: Uncomment this code in Chapter 9 */}
-
-      <Card title="First Class" value={totalFirstClass} url='/dashboard/classifications/firstclass'/>
-      <Card title="Leading" value={totalLeading} url='/dashboard/classifications/leading'/>
-      <Card title="Senior" value={totalSenior} url='/dashboard/classifications/senior'/>
-      <Card title="Master" value={totalMaster} url='/dashboard/classifications/master'/>
+      <Card title="Airmanship" url='/dashboard/classifications/leading/airmanship'/>
+      <Card title="Principles of Flight" url='/dashboard/classifications/leading/principles-of-flight'/>
+      <Card title="Basic Nav" url='/dashboard/classifications/leading/basic-nav'/>
     </>
   );
 }
 
 export function Card({
   title,
-  value,
   url
 }: {
   title: string;
-  value: number | string;
   url: string;
 }) {
+  const pathname = usePathname();
+  const isActive = pathname === url;
 
   return (
     <Link href={url}>
-      <div className="rounded-xl bg-gray-50 p-2 shadow-sm">
+      <div
+        className={`rounded-xl p-2 shadow-sm transition-colors ${
+          isActive
+            ? 'bg-blue-100 border border-blue-500 text-blue-800'
+            : 'bg-gray-50 hover:bg-gray-100'
+        }`}
+      >
         <div className="flex justify-center">
           <h3 className="ml-2 text-sm font-medium">{title}</h3>
         </div>
-        <p
-          className={`${lusitana.className}
-            truncate rounded-xl bg-white text-center text-2xl`}
-        >
-          {value}
-        </p>
       </div>
     </Link>
   );

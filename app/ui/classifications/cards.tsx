@@ -1,23 +1,51 @@
-import { lusitana } from '@/app/ui/fonts';
-import { fetchClassificationCardData } from '@/app/lib/data';
+'use client';
+
+import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 
-export default async function CardWrapper() {
-  const {
-    totalFirstClass,
-    totalLeading,
-    totalSenior,
-    totalMaster
-  } = await fetchClassificationCardData();
+export default function CardWrapper({
+  totalFirstClass,
+  totalLeading,
+  totalSenior,
+  totalMaster,
+}: {
+  totalFirstClass: number;
+  totalLeading: number;
+  totalSenior: number;
+  totalMaster: number;
+}) {
+
+  const pathname = usePathname();
 
   return (
     <>
-      {/* NOTE: Uncomment this code in Chapter 9 */}
+      <Card
+        title="First Class"
+        value={totalFirstClass}
+        url="/dashboard/classifications/first-class/flying-ops"
+        active={pathname.includes('first-class')}
+      />
 
-      <Card title="First Class" value={totalFirstClass} url='/dashboard/classifications/first-class/flying-ops'/>
-      <Card title="Leading" value={totalLeading} url='/dashboard/classifications/leading/airmanship'/>
-      <Card title="Senior" value={totalSenior} url='/dashboard/classifications/senior-master/air-navigation'/>
-      <Card title="Master" value={totalMaster} url='/dashboard/classifications/senior-master/air-navigation'/>
+      <Card
+        title="Leading"
+        value={totalLeading}
+        url="/dashboard/classifications/leading/airmanship"
+        active={pathname.includes('leading')}
+      />
+
+      <Card
+        title="Senior"
+        value={totalSenior}
+        url="/dashboard/classifications/senior/air-nav"
+        active={pathname.includes('senior')}
+      />
+
+      <Card
+        title="Master"
+        value={totalMaster}
+        url="/dashboard/classifications/senior/air-nav"
+        active={pathname.includes('senior')}
+      />
     </>
   );
 }
@@ -25,23 +53,28 @@ export default async function CardWrapper() {
 export function Card({
   title,
   value,
-  url
+  url,
+  active,
 }: {
   title: string;
   value: number | string;
   url: string;
+  active: boolean;
 }) {
-
   return (
     <Link href={url}>
-      <div className="rounded-xl bg-gray-50 p-2 shadow-sm">
+      <div
+        className={`rounded-xl p-2 shadow-sm transition-colors ${
+          active
+            ? 'bg-blue-100 ring-2 ring-blue-500'
+            : 'bg-gray-50 hover:bg-gray-100'
+        }`}
+      >
         <div className="flex justify-center">
           <h3 className="ml-2 text-sm font-medium">{title}</h3>
         </div>
-        <p
-          className={`${lusitana.className}
-            truncate rounded-xl bg-white text-center text-2xl`}
-        >
+
+        <p className="truncate rounded-xl bg-white text-center text-2xl">
           {value}
         </p>
       </div>

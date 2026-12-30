@@ -19,7 +19,15 @@ export default async function Layout({
       <div className='justify-center'>
         <p className='capitalize text-center title break-above'>{title}</p>
       </div>
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <div
+        className={`grid gap-6 sm:grid-cols-2 ${
+          level === "first-class"
+            ? "lg:grid-cols-4"
+            : level === "leading"
+              ? "lg:grid-cols-3"
+              : "lg:grid-cols-6"
+        }`}
+      >
             <Suspense fallback={<ClassificationsCardsSkeleton />}>
               {level === "first-class" && <FirstClassCardWrapper />}
               {level === "leading" && <LeadingCardWrapper />}
