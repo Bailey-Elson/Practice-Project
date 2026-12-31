@@ -30,6 +30,7 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
         if (parsedCredentials.success) {
           const { email, password } = parsedCredentials.data;
           const user = await getUser(email);
+          console.log('Database username:', user?.name);
           if (!user) return null;
 
           const passwordsMatch = await bcrypt.compare(password, user.password);
@@ -41,4 +42,28 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
       },
     }),
   ],
+
+  callbacks: {
+    async jwt({ token, user }) {
+      if (user) {
+        token.authLevel = user.authLevel;
+        token.name = user.name;
+      }
+
+      return token;
+    },
+
+    async session({ session, token }) {
+      console.log('Token username:', token.name);
+      if (session.user) {
+        session.user.authLevel = token.authLevel as
+          | 'cdt'
+          | 'admin'
+          | 'superadmin';
+        session.user.name = token.name;
+      }
+
+      return session;
+    },
+  },
 });

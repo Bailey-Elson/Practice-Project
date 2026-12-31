@@ -10,8 +10,8 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <div>
-      <div className='justify-center'>
-        <p className='capitalize text-center sub-title'>New Intake</p>
+      <div className="flex w-full items-center justify-between">
+        <h1 className='text-2xl'>New Intake</h1>
       </div>
       <div>
         <Suspense fallback={<InvoicesTableSkeleton />}>

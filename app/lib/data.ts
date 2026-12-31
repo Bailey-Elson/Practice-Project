@@ -246,6 +246,22 @@ export async function fetchCadetsPages(query: string) {
   }
 }
 
+export async function fetchNotifications() {
+  try {
+    const notifications = await sql`SELECT *, users.name as sentbyname
+    FROM notifications
+    JOIN users ON notifications.sentby = users.id
+    WHERE
+      notifications.completed = false
+  `;
+
+    return notifications;
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to fetch notifications.');
+  }
+}
+
 export async function fetchInvoiceById(id: string) {
   try {
     const data = await sql<InvoiceForm[]>`
